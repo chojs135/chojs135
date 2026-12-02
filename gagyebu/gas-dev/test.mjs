@@ -21,7 +21,7 @@ const fail = (res, status) => {
 // 1. 처음 접속: 설정 필요
 assert.equal(ok(gas.call(H, 'GET', '/me')).state, 'setup')
 fail(gas.call(H, 'GET', '/categories'), 403)
-ok(gas.call(H, 'POST', '/setup', { name: '민호', householdName: '지수♥민호', apiKey: 'sk-ant-test' }))
+ok(gas.call(H, 'POST', '/setup', { name: '민호', householdName: '지수♥민호', apiKey: 'sk-ant-api-test' }))
 fail(gas.call(W, 'POST', '/setup', { name: '지수' }), 409)
 assert.ok(!gas.sheets.some((s) => s.name === '우리집 가계부'), '빈 기본 탭은 지워져야 함')
 
@@ -205,7 +205,7 @@ assert.equal(yr.expenseTable[0].name, '고정지출', '카테고리 순서대로
 assert.deepEqual(yr.savingTable.map((r) => r.name), ['저축'])
 
 const actx = ok(gas.call(W, 'GET', '/analysis-context'))
-assert.equal(actx.apiKey, 'sk-ant-test')
+assert.equal(actx.apiKey, 'sk-ant-api-test')
 assert.equal(actx.model, 'claude-haiku-5-5', '기본은 저렴한 Haiku')
 assert.ok(actx.system.includes('"김밥천국" → 식비 / 배달'), '가맹점 규칙이 프롬프트에 들어가야 함')
 assert.ok(actx.schema.properties.transactions.items.properties.category.enum.includes('고정지출'))
@@ -272,6 +272,13 @@ assert.ok(!ok(gas.call(H, 'GET', '/rules')).some((r) => r.keyword === '김밥천
 ok(gas.call(H, 'PUT', '/settings', { apiKey: ' "sk-ant-api03-abcdefghijklmnopqrstuvwxyz\n" ' }))
 assert.equal(gas.props.ANTHROPIC_API_KEY, 'sk-ant-api03-abcdefghijklmnopqrstuvwxyz', '따옴표·공백·줄바꿈 제거')
 assert.equal(ok(gas.call(H, 'GET', '/me')).apiKeyHint, 'sk-ant-api03…wxyz (39자)')
+{
+  // 로그인용 토큰(sk-ant-usr-…)은 저장하지 않고 이유를 알려 준다.
+  const r = gas.call(H, 'PUT', '/settings', { apiKey: 'sk-ant-usr-abcdefghijklmnop' })
+  assert.equal(r.ok, false)
+  assert.match(r.error, /API 키가 아니에요/)
+  assert.equal(gas.props.ANTHROPIC_API_KEY, 'sk-ant-api03-abcdefghijklmnopqrstuvwxyz', '기존 키 유지')
+}
 ok(gas.call(H, 'PUT', '/settings', { model: 'claude-sonnet-5-5' }))
 assert.equal(ok(gas.call(W, 'GET', '/analysis-context')).model, 'claude-sonnet-5-5')
 assert.equal(ok(gas.call(W, 'GET', '/me')).model, 'claude-sonnet-5-5')
@@ -294,7 +301,7 @@ gas.authState.missing = false
 {
   const g = createGas({ now: NOW })
   const U = 'u@gmail.com'
-  ok(g.call(U, 'POST', '/setup', { name: '나', apiKey: 'sk-ant-test' }))
+  ok(g.call(U, 'POST', '/setup', { name: '나', apiKey: 'sk-ant-api-test' }))
   const cs = ok(g.call(U, 'GET', '/categories'))
   const food = cs.find((c) => c.name === '식비').id
   const house = cs.find((c) => c.name === '고정지출').id
@@ -618,7 +625,7 @@ gas.authState.missing = false
 {
   const g = createGas({ now: NOW })
   const H2 = 'jinsu@gmail.com'
-  ok(g.call(H2, 'POST', '/setup', { name: '진수', apiKey: 'sk-ant-test' }))
+  ok(g.call(H2, 'POST', '/setup', { name: '진수', apiKey: 'sk-ant-api-test' }))
   ok(g.call(H2, 'POST', '/members', { name: '솔아', email: 'sola@gmail.com' }))
   const mem = ok(g.call(H2, 'GET', '/me')).members
   ok(g.call(H2, 'PUT', `/members/${mem[0].id}`, { bank_name: '조진수' }))

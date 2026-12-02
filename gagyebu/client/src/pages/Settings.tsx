@@ -271,6 +271,10 @@ function ApiKey({ ctx }: { ctx: Ctx }) {
         className="inline"
         onSubmit={async (e) => {
           e.preventDefault()
+          if (!/^sk-ant-api/.test(key.trim())) {
+            setMsg('❌ 이 키는 API 키가 아니에요. console.anthropic.com → API Keys → Create Key로 만든, sk-ant-api 로 시작하는 키를 넣어 주세요.')
+            return
+          }
           await api('/settings', { method: 'PUT', body: { apiKey: key } })
           setKey('')
           ctx.reloadMe()

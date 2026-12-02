@@ -818,7 +818,12 @@ function currentModel_() {
 }
 
 function cleanKey_(k) {
-  return String(k || '').replace(/[\s"'`]/g, '');
+  var key = String(k || '').replace(/[\s"'`]/g, '');
+  // sk-ant-usr-, sk-ant-oat- 같은 로그인용 토큰은 API에서 401로 거절된다.
+  if (!/^sk-ant-api/.test(key)) {
+    throw httpError_(400, '이 키는 API 키가 아니에요. console.anthropic.com → API Keys → Create Key로 만든, sk-ant-api 로 시작하는 키를 넣어 주세요.');
+  }
+  return key;
 }
 
 function updateMember_(id, body) {
